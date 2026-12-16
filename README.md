@@ -1,27 +1,19 @@
 # Pipeline CRM — Customer Relationship Dashboard
 
-Responsive CRM dashboard with browser-local interactions and a separately testable Node.js API.
+A responsive full-stack CRM portfolio application for managing a small sales pipeline.
 
-## Browser UI
-- Manage lead records and sales stages
-- Search/filter contacts
-- Review pipeline values
-- Local sample data and localStorage persistence
+## Features
+- Lead list with search/filter
+- Create, edit and delete leads
+- Track company, contact name, stage and estimated value
+- Backend API persistence using SQLite
+- Register/login interface with bearer-token storage
+- Optional API authentication enforcement
+- Responsive dashboard and status feedback
 
-The browser UI currently stores data in localStorage; it is **not yet wired to the REST API**.
+The browser UI reads and writes CRM records through the Node.js API. The browser stores only the optional session token.
 
-## REST API
-The Node.js API provides CRUD, search, validation, SQLite persistence, health checks, and optional bearer-token authentication.
-
-- `GET /api/health`
-- `GET /api/leads?q=search-term`
-- `GET /api/leads/:id`
-- `POST /api/leads` — `{"name":"Ava","company":"Northstar","stage":"New","value":4200}`
-- `PATCH /api/leads/:id`
-- `DELETE /api/leads/:id`
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
-
-## Run and test
+## Run locally
 Requirements: Node.js 20+ and npm.
 
 ```bash
@@ -30,9 +22,19 @@ npm test
 npm start
 ```
 
-Open http://localhost:3000. The API is available under `/api`.
+Open http://localhost:3000.
 
-To require authentication for CRM API routes, set a random `SESSION_SECRET` of at least 32 characters and enable `AUTH_REQUIRED=true` before starting the server.
+## API
+- `GET /api/health`
+- `GET /api/leads?q=search-term`
+- `GET /api/leads/:id`
+- `POST /api/leads` — `{"name":"Ava","company":"Northstar","stage":"New","value":4200}`
+- `PATCH /api/leads/:id`
+- `DELETE /api/leads/:id`
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
+
+## Authentication and storage
+Authentication is optional by default. To require a valid bearer token for CRM API routes, set `AUTH_REQUIRED=true` and provide a random `SESSION_SECRET` of at least 32 characters.
 
 Bash:
 ```bash
@@ -46,10 +48,10 @@ $env:SESSION_SECRET="replace-with-a-random-secret-at-least-32-chars"
 npm start
 ```
 
-User credentials are stored in `data/users.json`; CRM records use SQLite in `data/app.sqlite`. Keep `data/` private and backed up.
+CRM records use SQLite in `data/app.sqlite`; account hashes are stored in `data/users.json`.
 
-## Limitations
-The browser UI and API are separate at this version. Authentication is optional unless enabled with the environment variables above. This is a portfolio MVP, not a production multi-tenant CRM.
+## Scope
+This is a portfolio MVP, not a production multi-tenant CRM. Add tenant-level data isolation, HTTPS, backups, rate limiting and operational monitoring before public production use.
 
 ## Stack
 HTML · CSS · Vanilla JavaScript · Node.js · SQLite · Node test runner
