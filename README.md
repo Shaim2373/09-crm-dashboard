@@ -51,7 +51,7 @@ npm start
 CRM records use SQLite in `data/app.sqlite`; account hashes are stored in `data/users.json`.
 
 ## Scope
-This is a portfolio MVP, not a production multi-tenant CRM. Add tenant-level data isolation, HTTPS, backups, rate limiting and operational monitoring before public production use.
+Authenticated accounts currently share the same application workspace; per-user tenant/record ownership isolation is not implemented. This is a portfolio MVP, not a production multi-tenant CRM. Add tenant-level data isolation, HTTPS, backups, rate limiting and operational monitoring before public production use.
 
 ## Stack
 HTML · CSS · Vanilla JavaScript · Node.js · SQLite · Node test runner
