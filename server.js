@@ -7,7 +7,9 @@ db.exec("CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,payload TEXT NOT
 function load(){let rows=db.prepare("SELECT payload FROM records ORDER BY rowid DESC").all().map(x=>JSON.parse(x.payload));const seeded=db.prepare("SELECT value FROM app_meta WHERE key='seeded'").get();if(seeded.value==="0"){if(SEED.length)save(SEED);db.prepare("UPDATE app_meta SET value='1' WHERE key='seeded'").run();rows=db.prepare("SELECT payload FROM records ORDER BY rowid DESC").all().map(x=>JSON.parse(x.payload))}return rows}
 function save(rows){const tx=db.transaction(()=>{db.prepare("DELETE FROM records").run();const ins=db.prepare("INSERT INTO records(id,payload) VALUES(?,?)");for(const row of rows)ins.run(row.id,JSON.stringify(row))});tx()}
 
-const AUTH_REQUIRED=process.env.AUTH_REQUIRED==="true", USERS=path.join(DIR,"users.json"), SECRET=process.env.SESSION_SECRET||"development-only-change-me";
+const AUTH_REQUIRED=process.env.AUTH_REQUIRED==="true", USERS=path.join(DIR,"users.json");
+const SECRET=process.env.SESSION_SECRET||(AUTH_REQUIRED?"":crypto.randomBytes(32).toString("hex"));
+if(AUTH_REQUIRED&&SECRET.length<32){console.error("SESSION_SECRET must be set to a random value of at least 32 characters when AUTH_REQUIRED=true");process.exit(1)}
 function users(){fs.mkdirSync(DIR,{recursive:true});if(!fs.existsSync(USERS))fs.writeFileSync(USERS,"[]");return JSON.parse(fs.readFileSync(USERS,"utf8"))}
 function token(user){const payload=Buffer.from(JSON.stringify({sub:user.id,email:user.email,exp:Date.now()+86400000})).toString("base64url");const sig=crypto.createHmac("sha256",SECRET).update(payload).digest("base64url");return payload+"."+sig}
 function current(req){const h=req.headers.authorization||"",parts=h.startsWith("Bearer ")?h.slice(7).split("."):[];if(parts.length!==2)return null;const sig=crypto.createHmac("sha256",SECRET).update(parts[0]).digest("base64url");if(!crypto.timingSafeEqual(Buffer.from(sig),Buffer.from(parts[1])))return null;try{const p=JSON.parse(Buffer.from(parts[0],"base64url").toString());return p.exp>Date.now()?p:null}catch{return null}}
