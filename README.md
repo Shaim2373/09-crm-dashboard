@@ -46,7 +46,7 @@ npm start
 ```
 
 ## Not included yet
-Sales automation, activity timelines, contact/deal relationships, reporting charts, team roles and per-user record isolation. This is not a production multi-tenant CRM.
+All authenticated users currently share the same dataset; per-user record ownership/isolation is not implemented. Sales automation, activity timelines, contact/deal relationships, reporting charts, team roles and per-user record isolation. This is not a production multi-tenant CRM.
 
 ## Stack
 HTML · CSS · Vanilla JavaScript · Node.js · SQLite · Node test runner
