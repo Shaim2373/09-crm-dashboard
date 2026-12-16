@@ -1,17 +1,14 @@
-# Pipeline CRM — Customer Relationship Dashboard
+# Pipeline CRM — Lead Management MVP
 
-A responsive full-stack CRM portfolio application for managing a small sales pipeline.
+A responsive CRM portfolio MVP with a Node.js API and SQLite persistence.
 
-## Features
-- Lead list with search/filter
-- Create, edit and delete leads
-- Track company, contact name, stage and estimated value
+## Implemented
+- Create, edit, delete and search lead records
+- Name, company, stage and estimated value fields
 - Backend API persistence using SQLite
-- Register/login interface with bearer-token storage
+- Register/login interface and bearer-token storage
 - Optional API authentication enforcement
-- Responsive dashboard and status feedback
-
-The browser UI reads and writes CRM records through the Node.js API. The browser stores only the optional session token.
+- Responsive interface and safe text rendering
 
 ## Run locally
 Requirements: Node.js 20+ and npm.
@@ -33,8 +30,8 @@ Open http://localhost:3000.
 - `DELETE /api/leads/:id`
 - `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 
-## Authentication and storage
-Authentication is optional by default. To require a valid bearer token for CRM API routes, set `AUTH_REQUIRED=true` and provide a random `SESSION_SECRET` of at least 32 characters.
+## Authentication and data
+Authentication is optional by default. Set `AUTH_REQUIRED=true` and a random `SESSION_SECRET` of at least 32 characters to protect lead API routes. Records use `data/app.sqlite`; password hashes use `data/users.json`.
 
 Bash:
 ```bash
@@ -48,10 +45,8 @@ $env:SESSION_SECRET="replace-with-a-random-secret-at-least-32-chars"
 npm start
 ```
 
-CRM records use SQLite in `data/app.sqlite`; account hashes are stored in `data/users.json`.
-
-## Scope
-Authenticated accounts currently share the same application workspace; per-user tenant/record ownership isolation is not implemented. This is a portfolio MVP, not a production multi-tenant CRM. Add tenant-level data isolation, HTTPS, backups, rate limiting and operational monitoring before public production use.
+## Not included yet
+Sales automation, activity timelines, contact/deal relationships, reporting charts, team roles and per-user record isolation. This is not a production multi-tenant CRM.
 
 ## Stack
 HTML · CSS · Vanilla JavaScript · Node.js · SQLite · Node test runner
