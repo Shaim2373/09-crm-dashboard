@@ -1,36 +1,58 @@
-# Pipeline CRM
+# Pipeline CRM — Customer Relationship Dashboard
 
-Customer relationship dashboard
+Responsive CRM dashboard with browser-local interactions and a separately testable Node.js API.
 
-Manage leads through a sales pipeline, update stages, search contacts and review pipeline value. Data persists locally.
+## Browser UI
+- Manage lead records and sales stages
+- Search/filter contacts
+- Review pipeline values
+- Local sample data and localStorage persistence
 
-## Features
-- Responsive single-page interface
-- Create and delete records
-- Search/filter records
-- Persistent browser storage using localStorage
-- Resettable sample data
-- Accessible labels and live status feedback
+The browser UI currently stores data in localStorage; it is **not yet wired to the REST API**.
 
-## Run locally
-No build step or dependencies are required.
+## REST API
+The Node.js API provides CRUD, search, validation, SQLite persistence, health checks, and optional bearer-token authentication.
 
-1. Clone this repository.
-2. Open `index.html` in a modern browser.
+- `GET /api/health`
+- `GET /api/leads?q=search-term`
+- `GET /api/leads/:id`
+- `POST /api/leads` — `{"name":"Ava","company":"Northstar","stage":"New","value":4200}`
+- `PATCH /api/leads/:id`
+- `DELETE /api/leads/:id`
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
 
-For local development, you can also run a static server:
+## Run and test
+Requirements: Node.js 20+ and npm.
 
 ```bash
-python -m http.server 8000
+npm install
+npm test
+npm start
 ```
 
-Then visit http://localhost:8000.
+Open http://localhost:3000. The API is available under `/api`.
 
-## Scope and limitations
-This is a functional browser-side MVP. It does not include a hosted backend, multi-user synchronization, authentication, or payment processing. Sample data is fictional and stored only in the current browser.
+To require authentication for CRM API routes, set a random `SESSION_SECRET` of at least 32 characters and enable `AUTH_REQUIRED=true` before starting the server.
 
-## Tech
-HTML5 · CSS3 · Vanilla JavaScript
+Bash:
+```bash
+AUTH_REQUIRED=true SESSION_SECRET="replace-with-a-random-secret-at-least-32-chars" npm start
+```
+
+PowerShell:
+```powershell
+$env:AUTH_REQUIRED="true"
+$env:SESSION_SECRET="replace-with-a-random-secret-at-least-32-chars"
+npm start
+```
+
+User credentials are stored in `data/users.json`; CRM records use SQLite in `data/app.sqlite`. Keep `data/` private and backed up.
+
+## Limitations
+The browser UI and API are separate at this version. Authentication is optional unless enabled with the environment variables above. This is a portfolio MVP, not a production multi-tenant CRM.
+
+## Stack
+HTML · CSS · Vanilla JavaScript · Node.js · SQLite · Node test runner
 
 ## License
 MIT
