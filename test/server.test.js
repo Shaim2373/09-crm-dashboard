@@ -21,3 +21,18 @@ test('REST API supports update, search, invalid JSON and missing records',async(
  assert.equal(missing.status,404);
  await fetch(base+'/api/'+resource+'/'+item.id,{method:'DELETE'});
 });
+
+test('registration, login and current-user authentication work',async()=>{
+ const email='ci-'+Date.now()+'-'+Math.random().toString(16).slice(2)+'@example.test';
+ const password='CI-test-password-2026';
+ const registered=await fetch(base+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
+ assert.equal(registered.status,201);const registration=await registered.json();assert.ok(registration.token);
+ const duplicate=await fetch(base+'/api/auth/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
+ assert.equal(duplicate.status,409);
+ const login=await fetch(base+'/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
+ assert.equal(login.status,200);const session=await login.json();assert.ok(session.token);
+ const me=await fetch(base+'/api/auth/me',{headers:{authorization:'Bearer '+session.token}});
+ assert.equal(me.status,200);assert.equal((await me.json()).user.email,email);
+ const tampered=await fetch(base+'/api/auth/me',{headers:{authorization:'Bearer '+session.token+'.tampered'}});
+ assert.equal(tampered.status,401);
+});
